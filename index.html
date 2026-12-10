@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Turn a question into a shareable link that opens in Google AI Mode.">
+  <title>Let me prompt that for you</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="bar-content">
+      <a class="wordmark" href="index.html">
+        <span class="brand-icon" aria-hidden="true">&#10022;</span>
+        <span>lmptfy<span class="brand-dot">.</span></span>
+      </a>
+      <button class="help-button" id="show-help" type="button">
+        <span class="help-icon" aria-hidden="true">?</span> How it works
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="hero-icon" aria-hidden="true">
+        <span class="prompt-mark">&gt;_</span>
+        <span class="sparkle">&#10022;</span>
+      </div>
+      <h1>Let me prompt<br><em>that for you.</em></h1>
+    </div>
+
+    <section id="compose" class="mode" aria-label="Create a prompt link">
+      <p class="intro">Turn a question into a shareable link.<br>Google AI Mode takes it from there.</p>
+
+      <form class="card" id="prompt-form">
+        <label class="field-label" for="question">Your question</label>
+        <div class="question-box">
+          <textarea id="question" rows="3" maxlength="500" required placeholder="e.g. Why does the Moon have phases?" aria-describedby="question-limit"></textarea>
+          <span id="question-limit" class="visually-hidden">Maximum 500 characters.</span>
+          <span class="count" id="question-count" aria-hidden="true">0 / 500</span>
+        </div>
+        <button class="primary" type="submit">
+          <span class="link-icon" aria-hidden="true"></span> Create share link
+          <span class="button-end" aria-hidden="true">&rarr;</span>
+        </button>
+
+        <div class="share-panel" id="share-panel" hidden>
+          <label class="field-label" for="share-link">Your share link</label>
+          <div class="share-row">
+            <input id="share-link" type="text" readonly spellcheck="false">
+            <button type="button" class="secondary" id="copy-link">Copy link</button>
+          </div>
+          <div class="share-actions">
+            <a id="preview-link" target="_blank" rel="noopener noreferrer">Preview link <span aria-hidden="true">&#8599;</span></a>
+            <span class="status" id="copy-status" role="status"></span>
+          </div>
+        </div>
+      </form>
+
+      <div class="examples" id="examples" aria-label="Example questions">
+        <span>Try one</span>
+        <button type="button" data-question="Why does the Moon have phases?">Moon phases</button>
+        <button type="button" data-question="Why does bread rise?">Bread rising</button>
+        <button type="button" data-question="Why is the sky blue?">Blue skies</button>
+      </div>
+      <p id="invalid-link" class="notice" role="status" hidden>This link needs a question of 500 characters or fewer. You can create a new link above.</p>
+      <noscript><p class="notice">Enable JavaScript to create or open a prompt link.</p></noscript>
+    </section>
+
+    <section id="receive" class="mode" aria-label="Open a shared question" hidden>
+      <p class="intro">A question was shared with you.</p>
+      <div class="card">
+        <h2 class="field-label">The question</h2>
+        <p id="full-question" class="visually-hidden"></p>
+        <div class="question-box playback" aria-hidden="true"><span id="typed-question"></span><span class="cursor" id="cursor"></span></div>
+        <a class="primary" id="google-link">
+          <span aria-hidden="true">&#10022;</span> Ask Google AI Mode
+          <span class="button-end" aria-hidden="true">&#8599;</span>
+        </a>
+        <p class="notice">This sends the question to Google.</p>
+      </div>
+      <a class="start-over" href="index.html">Create your own link <span aria-hidden="true">&rarr;</span></a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="bar-content footer-content">
+      <span>Independent of Google</span>
+      <a href="https://support.google.com/websearch/answer/16011537" target="_blank" rel="noopener noreferrer">About Google AI Mode <span aria-hidden="true">&#8599;</span></a>
+    </div>
+  </footer>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="dialog-header">
+      <h2 id="help-title">How it works</h2>
+      <form method="dialog"><button class="close-button" aria-label="Close" type="submit">&times;</button></form>
+    </div>
+    <ol>
+      <li>Enter the question someone asked you.</li>
+      <li>Create a link, copy it, and send it to them.</li>
+      <li>They watch the question type itself and can open it in Google AI Mode.</li>
+    </ol>
+    <p>Anyone with the link can read the question.</p>
+  </dialog>
+</body>
+</html>
