@@ -13,14 +13,69 @@ const help = document.querySelector("#help");
 const invalidLink = document.querySelector("#invalid-link");
 const typedQuestion = document.querySelector("#typed-question");
 const cursor = document.querySelector("#cursor");
+const submitButton = form.querySelector("button[type=submit]");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+// The static <title> is neutral so that link previews reveal nothing.
+document.title = "Let me prompt that for you";
+
+const SHORTENER = "https://is.gd";
+const SHORTENER_TIMEOUT = 6000;
+
 let animationFrame;
+let shareRequest = 0;
+
+// The question travels in the fragment as unpadded base64url UTF-8.
+function encodePrompt(prompt) {
+  const bytes = new TextEncoder().encode(prompt);
+  return btoa(String.fromCharCode(...bytes))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replace(/=+$/, "");
+}
+
+function decodePrompt(fragment) {
+  // Links created before the fragment was encoded used "#q=<question>".
+  if (fragment.startsWith("q=")) {
+    return new URLSearchParams(fragment).get("q") ?? "";
+  }
+  try {
+    const binary = atob(fragment.replaceAll("-", "+").replaceAll("_", "/"));
+    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return "";
+  }
+}
+
+// Returns the short link, or null when is.gd is unreachable or refuses.
+async function shorten(longUrl) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), SHORTENER_TIMEOUT);
+  try {
+    const request = new URL("/create.php", SHORTENER);
+    request.search = new URLSearchParams({ format: "json", url: longUrl }).toString();
+    const response = await fetch(request, {
+      signal: controller.signal,
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+    });
+    const short = new URL((await response.json()).shorturl);
+    return short.origin === SHORTENER ? short.href : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 function updateQuestion() {
   question.setCustomValidity("");
   counter.textContent = `${question.value.length} / ${question.maxLength}`;
   sharePanel.hidden = true;
+  // Discard any short link still being created for the previous text.
+  shareRequest += 1;
+  submitButton.disabled = false;
 }
 
 question.addEventListener("input", updateQuestion);
@@ -33,7 +88,7 @@ for (const example of document.querySelectorAll("#examples button")) {
   });
 }
 
-form.addEventListener("submit", (event) => {
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const prompt = question.value.trim();
   if (!prompt) {
@@ -44,10 +99,18 @@ form.addEventListener("submit", (event) => {
 
   const url = new URL(window.location.href);
   url.search = "";
-  url.hash = new URLSearchParams({ q: prompt }).toString();
-  shareLink.value = url.href;
-  previewLink.href = url.href;
-  copyStatus.textContent = "";
+  url.hash = encodePrompt(prompt);
+
+  const request = ++shareRequest;
+  submitButton.disabled = true;
+  const short = await shorten(url.href);
+  if (request !== shareRequest) return;
+  submitButton.disabled = false;
+
+  const link = short ?? url.href;
+  shareLink.value = link;
+  previewLink.href = link;
+  copyStatus.textContent = short ? "" : "The shortener was unavailable, so this is the full link.";
   invalidLink.hidden = true;
   sharePanel.hidden = false;
   shareLink.focus();
@@ -100,14 +163,14 @@ function playQuestion(prompt) {
 
 function showCurrentView() {
   cancelAnimationFrame(animationFrame);
-  const fragment = new URLSearchParams(window.location.hash.slice(1));
-  const rawPrompt = fragment.get("q") ?? "";
+  const fragment = window.location.hash.slice(1);
+  const rawPrompt = decodePrompt(fragment);
   const prompt = rawPrompt.trim();
   const valid = Boolean(prompt && rawPrompt.length <= question.maxLength);
 
   compose.hidden = valid;
   receive.hidden = !valid;
-  invalidLink.hidden = valid || !fragment.has("q");
+  invalidLink.hidden = valid || !fragment;
 
   if (valid) {
     const destination = new URL("https://www.google.com/search");

@@ -4,9 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Turn a question into a shareable link that opens in Google AI Mode.">
-  <title>Let me prompt that for you</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://is.gd; base-uri 'none'; form-action 'none'">
+  <title>Shared link</title>
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
@@ -46,6 +45,7 @@
           <span class="link-icon" aria-hidden="true"></span> Create share link
           <span class="button-end" aria-hidden="true">&rarr;</span>
         </button>
+        <p class="notice">Creating a link sends the question to the is.gd link shortener.</p>
 
         <div class="share-panel" id="share-panel" hidden>
           <label class="field-label" for="share-link">Your share link</label>
@@ -66,7 +66,7 @@
         <button type="button" data-question="Why does bread rise?">Bread rising</button>
         <button type="button" data-question="Why is the sky blue?">Blue skies</button>
       </div>
-      <p id="invalid-link" class="notice" role="status" hidden>This link needs a question of 500 characters or fewer. You can create a new link above.</p>
+      <p id="invalid-link" class="notice" role="status" hidden>This link needs a readable question of 500 characters or fewer. You can create a new link above.</p>
       <noscript><p class="notice">Enable JavaScript to create or open a prompt link.</p></noscript>
     </section>
 
@@ -103,7 +103,7 @@
       <li>Create a link, copy it, and send it to them.</li>
       <li>They watch the question type itself and can open it in Google AI Mode.</li>
     </ol>
-    <p>Anyone with the link can read the question.</p>
+    <p>The link is shortened by is.gd, which stores the question. Anyone with the link can read the question.</p>
   </dialog>
 </body>
 </html>
