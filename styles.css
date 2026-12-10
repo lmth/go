@@ -234,7 +234,6 @@ textarea::placeholder { color: #796c70; opacity: 1; }
 }
 
 .primary:hover { background: var(--accent-dark); }
-.primary:disabled { opacity: .65; cursor: progress; }
 .button-end { position: absolute; right: 15px; font-size: 17px; }
 
 .link-icon {
